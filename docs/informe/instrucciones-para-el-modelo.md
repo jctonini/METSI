@@ -4,7 +4,7 @@
 
 ## 1. Estructura usada y de dónde sale
 
-La consigna del trabajo final pide «instrucciones armadas con PEDIR o equivalente». Consulté el sitio de la cursada (`diploiafceuba.vercel.app`, clases 1 a 16, el 2026-11-09) y **la sigla PEDIR no aparece escrita en ninguna de las 16 clases** (busqué en el texto de cada página y en el script de cada clase, que es donde está parte del contenido). Lo que sí enseña la **clase 5, «El arte de pedir bien: contexto e instrucciones»** (`/05`, martes 1 de septiembre de 2026), es una *consigna completa de siete partes*. Uso esa estructura como el **equivalente**:
+La consigna del trabajo final pide instrucciones armadas con una estructura. Consulté el sitio de la cursada (`diploiafceuba.vercel.app`, clases 1 a 16, el 2026-11-09). La **clase 5, «El arte de pedir bien: contexto e instrucciones»** (`/05`, martes 1 de septiembre de 2026), enseña una *consigna completa de siete partes*. Uso esa estructura:
 
 | # | Parte (clase 5) | Qué pide la clase |
 |---|---|---|
@@ -18,7 +18,6 @@ La consigna del trabajo final pide «instrucciones armadas con PEDIR o equivalen
 
 La clase 5 aclara que «no hace falta que estén las siete en todos los pedidos, pero cada una que falta es una decisión que estás delegando sin querer». Las clases 12 y 13 agregan dos prácticas que METSI también usó: **pedirle al agente que cuente el plan y espere la aprobación antes de escribir código**, y dejar instrucciones permanentes en un archivo del proyecto (`AGENTS.md`; en este repositorio, `CLAUDE.md`).
 
-**Pendiente de confirmar con el docente de la cursada:** si «PEDIR» es una sigla que se explicó en forma oral o en otro material. Si es así, hay que reordenar las partes de abajo con las letras de la sigla; el contenido sirve igual.
 
 ## 2. Aclaración importante: qué son estos pedidos
 

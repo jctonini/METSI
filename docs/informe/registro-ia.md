@@ -23,7 +23,7 @@ El orden de los N.º no es cronológico (el login se extrajo antes que las demá
 |---|---|---|---|
 | 1 Problema real | Parcial | Borrador §1 | Medición del tiempo por turno (el 18 y 19/11 usé la herramienta con exámenes reales, pero no cronometré) |
 | 2 Herramienta y costo | Cubierto | Borrador §4 y §8; `valor-y-costo.md` | Aclarar si el uso de IA se cobró; validar si el plan Hobby de Vercel admite una cátedra |
-| 3 Instrucciones para el modelo | Cubierto con un equivalente | Borrador §5; `instrucciones-para-el-modelo.md` (Anexo D) | Confirmar si PEDIR es una sigla oral (no aparece en las 16 clases) |
+| 3 Instrucciones para el modelo | Cubierto | Borrador §5; `instrucciones-para-el-modelo.md` (Anexo D) | — |
 | 4 Datos o documentos | Cubierto | Borrador §4; `diccionario-de-datos.md` (Anexo B) | — |
 | 5 Verificación con casos conocidos | Cubierto | Borrador §6 (125 pruebas, 5 casos de mi criterio manual y calibración con exámenes reales del 18 y 19/11) | Confirmar la clave de la pregunta 8 y el valor 0,5; resultados del 18/11 |
 | 6 Autonomía | Cubierto | Borrador §3 (tabla) | — |

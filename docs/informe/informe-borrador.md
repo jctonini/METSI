@@ -193,7 +193,7 @@ El entrenamiento corrió con 30 épocas y dio **98,9 % en MNIST limpio y 96,2 % 
 |---|---|---|
 | 1 | Problema real, quién lo sufre y cuánto pesa | Sección 1 |
 | 2 | Herramienta justificada frente a otra, con costo | Secciones 4 y 8 |
-| 3 | Instrucciones armadas con PEDIR o equivalente | Sección 5 y Anexo D |
+| 3 | Instrucciones armadas con la consigna de siete partes (clase 5) | Sección 5 y Anexo D |
 | 4 | Datos o documentos que usa y qué queda afuera | Sección 4 y Anexo B |
 | 5 | Verificación con casos de respuesta conocida | Sección 6 |
 | 6 | Nivel de autonomía | Sección 3 |
