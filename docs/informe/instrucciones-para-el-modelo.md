@@ -1,4 +1,4 @@
-# Instrucciones para el modelo (ítem 3 de la lista de cumplimiento)
+# Anexo D · Instrucciones para el modelo (ítem 3 de la lista de cumplimiento)
 
 > **Qué es este archivo:** los pedidos que se le dan al asistente de IA para construir METSI Corrector, reescritos con la estructura de siete partes de la **clase 5** de la diplomatura, junto con los pedidos **originales textuales**. Es el **Anexo D** del informe y respalda el ítem 3.
 

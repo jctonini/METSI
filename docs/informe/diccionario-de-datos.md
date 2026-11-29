@@ -1,4 +1,4 @@
-# Diccionario de datos · METSI Corrector
+# Anexo B · Diccionario de datos · METSI Corrector
 
 Describe cada dato que guarda la app, dónde vive, qué significa y si es un dato personal. Sale de leer el código (`js/app-core.js`, `js/app-scan.js`, `js/app-drive.js`, `js/app-results.js`, `js/review.js`, `js/scoring.js`, `js/layout.js`, `js/merge.js`, `api/users.js`) y se puede verificar contra él. Los ejemplos usan **datos inventados**.
 
