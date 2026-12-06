@@ -19,6 +19,16 @@
     document.cookie = 'metsi-at=' + session.access_token + '; Path=/; Max-Age=' + age + '; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
   }
 
+  // Ojito: muestra u oculta la contraseña. Al enviar el formulario vuelve a quedar oculta.
+  const mostrar = (ver) => {
+    $('password').type = ver ? 'text' : 'password';
+    $('ver').setAttribute('aria-pressed', String(ver));
+    const t = ver ? 'Ocultar la contraseña' : 'Mostrar la contraseña';
+    $('ver').setAttribute('aria-label', t); $('ver').title = t;
+    $('ojo-abierto').hidden = ver; $('ojo-tachado').hidden = !ver;
+  };
+  $('ver').addEventListener('click', () => mostrar($('password').type === 'password'));
+
   async function start() {
     const cfg = await (await fetch('/api/config', { cache: 'no-store' })).json();
     if (!cfg.url || !cfg.anonKey) throw new Error('El servidor no tiene configurado Supabase.');
@@ -29,7 +39,7 @@
     $('go').disabled = false; $('go').textContent = 'Ingresar';
     $('login').addEventListener('submit', async (ev) => {
       ev.preventDefault();
-      msg(''); $('go').disabled = true;
+      msg(''); $('go').disabled = true; mostrar(false);
       const { data: d, error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
       if (error || !d.session) {
         msg(error && /banned/i.test(error.message) ? 'Este usuario está desactivado.' : 'Email o contraseña incorrectos.');
