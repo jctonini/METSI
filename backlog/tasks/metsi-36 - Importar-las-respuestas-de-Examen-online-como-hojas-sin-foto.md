@@ -4,7 +4,7 @@ title: Importar las respuestas de Examen online como hojas sin foto
 status: In Progress
 assignee: []
 created_date: '2026-12-06T02:02:32Z'
-updated_date: '2026-12-06T02:27:05Z'
+updated_date: '2026-12-06T02:50:56Z'
 labels: []
 dependencies: []
 ordinal: 36000
@@ -29,4 +29,6 @@ Integración: Examen online exporta las respuestas de los alumnos (docs/formato-
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-06: js/respuestas.js (lógica pura) + botón 'Importar respuestas de Examen online' en Corregir. Crea una hoja por alumno sin foto (sin crops, scan ni firma; el código ya toleraba hojas así), con nombre y registro del sistema; saltea registros ya cargados; avisa clave distinta; rechaza otra cantidad de preguntas/opciones y texto largo. Verificado: 147 pruebas (1 nueva) y recorrido en Chromium (2 hojas, puntaje 4/6 y 0/6 correctos, segunda importación no duplica, sin errores). Criterio 3 (mismas reglas de repetidos y revisión) sin tildar: las hojas entran en state.sheets como las otras, pero no lo probé con un caso real de repetidos. Falta que el docente lo pruebe con un archivo real.
+
+2026-12-06: el docente verificó el circuito completo en producción (skill → Examen online → alumno de prueba → exportar respuestas → importar en la app de corrección). Queda sin tildar el criterio 3 (reglas de repetidos y revisión sobre hojas importadas) porque no se probó con un caso real.
 <!-- SECTION:NOTES:END -->
