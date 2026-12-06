@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-19T13:17:00Z'
-updated_date: '2026-12-06T19:24:34Z'
+updated_date: '2026-12-06T19:26:15Z'
 labels:
   - lectura
 dependencies: []
@@ -26,7 +26,7 @@ Tras corregir 17 hojas más: se inventaban respuestas E en 11-20, el nombre sal�
 - [x] #2 El nombre se recorta entero y derecho
 - [x] #3 La modalidad se reconoce salvo marcas con tilde o cruz
 - [x] #4 El aviso de hoja repetida no salta entre alumnos distintos
-- [ ] #5 El registro mejora con hojas no vistas
+- [x] #5 El registro mejora con hojas no vistas
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -37,6 +37,8 @@ Medido sobre 28 hojas con foto (preguntas con verdad = corrección del docente; 
 Tanda del 19/11 tarde (7 hojas con la versión 10c3c583): 1 pregunta corregida a mano de 140 (P11: faltaba una A con puntaje 0,224, al límite del ruido de las vacías, pero la app la había marcado como dudosa); registro sugerido == confirmado en 3 de 7; modalidad falló en 3 hojas marcadas con X (puntajes de la marcada 0,12-0,17 contra 0,00-0,05 de la otra). Se agregó un respaldo: si ninguna burbuja pasa el umbral pero una es claramente más oscura (>= 0,10, diferencia >= 0,06 y la otra <= la mitad), se preselecciona y queda como DUDOSA. Con 39 hojas reales: 37 aciertos, 0 errores, 2 sin decidir; regla elegida mirando esas mismas hojas.
 
 Cerrada por pedido del docente 2026-12-06. Criterios pendientes sin tildar a propósito (necesitan más hojas reales o prueba con Google real).
+
+2026-12-06: el docente probó con 50 exámenes reales y anduvo bien (registro incluido).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
