@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-18T22:56:00Z'
-updated_date: '2026-12-06T19:24:33Z'
+updated_date: '2026-12-06T19:26:31Z'
 labels:
   - lectura
 dependencies: []
@@ -20,11 +20,11 @@ Primer uso con 15 exámenes reales (20 preguntas, 5 opciones, hoja V4): la app m
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La sensibilidad por defecto lee los casos reales con muchos menos errores y las pruebas V1-V4 pasan
-- [ ] #2 El registro de las hojas reales se lee mejor (casillero tachado con X cuenta como vacío)
-- [ ] #3 El recorte del nombre muestra todo lo escrito
-- [ ] #4 La hoja con grampa sobre la marca de la esquina se lee
-- [ ] #5 Quedan fixtures reales sin nombres ni registros (METSI-1)
+- [x] #1 La sensibilidad por defecto lee los casos reales con muchos menos errores y las pruebas V1-V4 pasan
+- [x] #2 El registro de las hojas reales se lee mejor (casillero tachado con X cuenta como vacío)
+- [x] #3 El recorte del nombre muestra todo lo escrito
+- [x] #4 La hoja con grampa sobre la marca de la esquina se lee
+- [x] #5 Quedan fixtures reales sin nombres ni registros (METSI-1)
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -44,6 +44,8 @@ Primer uso con 15 exámenes reales (20 preguntas, 5 opciones, hoja V4): la app m
 Sensibilidad 0,16, esquina con grampa, fixtures reales, ubicación de casilleros, X/raya vacías, nombre y aviso de modalidad hechos. Lector reentrenado con --reps 40 (CV por hoja: 88,1% -> 94,0% por dígito). Falta probar en navegador real.
 
 Cerrada por pedido del docente 2026-12-06. Criterios pendientes sin tildar a propósito (necesitan más hojas reales o prueba con Google real).
+
+2026-12-06: el docente confirma que la lectura anda bien (probó con 50 exámenes reales).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
