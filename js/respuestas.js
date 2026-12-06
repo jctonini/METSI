@@ -29,12 +29,14 @@
       const dif = pregs.filter((p, i) => key[i] && JSON.stringify([...(p.correctas || [])].sort()) !== JSON.stringify([...key[i].correct].sort())).length;
       if (dif) avisos.push(`La clave de ${dif} pregunta${dif > 1 ? 's' : ''} del archivo no coincide con la clave cargada en la app.`);
     }
-    const hojas = [];
+    const hojas = [], vistos = new Set();
     d.intentos.forEach((it, n) => {
       const who = `Alumno ${n + 1}: `;
       if (!it || typeof it !== 'object') { errors.push(who + 'la entrada no es válida.'); return; }
       const registro = it.registro == null ? '' : String(it.registro).trim(), nombre = it.nombre == null ? '' : String(it.nombre).trim();
       if (!registro && !nombre) { errors.push(who + 'no tiene ni registro ni nombre.'); return; }
+      if (registro && vistos.has(registro)) { errors.push(who + `el registro ${registro} está repetido en el archivo.`); return; }
+      vistos.add(registro);
       const answers = Array.from({ length: numQuestions }, () => []);
       for (const r of Array.isArray(it.respuestas) ? it.respuestas : []) {
         if (!r || !isInt(r.pregunta) || r.pregunta < 0 || r.pregunta >= numQuestions || !Array.isArray(r.marcadas) || r.marcadas.some((m) => !isInt(m) || m < 0 || m >= numOptions)) {

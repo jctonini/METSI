@@ -1491,7 +1491,7 @@ test('respuestas de Examen online: arma una hoja por alumno y rechaza lo que no 
   assert.equal(R.parse(JSON.stringify(base()), 2, 5, [{ correct: [3] }, { correct: [1, 2] }]).avisos.length, 1);
   const malos = [[(d) => { d.formato = 'otro'; }, /formato/], [(d) => { d.version = 2; }, /versión/], [(d) => { d.preguntas.pop(); }, /1 preguntas.*tiene 2/],
     [(d) => { d.preguntas[1].opciones = op.slice(0, 4); }, /pregunta 2 tiene 4 opciones/], [(d) => { d.preguntas[0].tipo = 'texto'; }, /texto largo/],
-    [(d) => { d.intentos[0].respuestas[0].marcadas = [7]; }, /no existe/], [(d) => { d.intentos[0].registro = ''; d.intentos[0].nombre = ''; }, /ni registro ni nombre/], [(d) => { delete d.intentos; }, /intentos/]];
+    [(d) => { d.intentos[0].respuestas[0].marcadas = [7]; }, /no existe/], [(d) => { d.intentos[0].registro = ''; d.intentos[0].nombre = ''; }, /ni registro ni nombre/], [(d) => { delete d.intentos; }, /intentos/], [(d) => { d.intentos[1].registro = '100001'; }, /registro 100001 está repetido/]];
   for (const [f, re] of malos) { const d = base(); f(d); const x = R.parse(JSON.stringify(d), 2, 5, key); assert.equal(x.ok, false); assert.match(x.errors.join('|'), re); }
   assert.equal(R.parse('no es json', 2, 5).ok, false);
 });
