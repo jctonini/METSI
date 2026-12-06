@@ -1,11 +1,11 @@
 ---
 id: METSI-1
 title: Calibrar la lectura con fotos reales
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-01T16:41:00Z'
-updated_date: '2026-11-01T17:02:00Z'
+updated_date: '2026-12-06T19:24:33Z'
 labels:
   - lectura
   - tests
@@ -40,4 +40,12 @@ Pendiente de datos: los casos reales los tiene que aportar el docente (no hay fo
 
 <!-- SECTION:NOTES:BEGIN -->
 Hecho: tools/calibrar.js (reconstruye la respuesta final con las correcciones a mano, compara con interpret() y barre umbrales) y la prueba en tests/run.js; probados con casos construidos desde fotos sintéticas. Pendiente: no hay casos reales en el repositorio. Hace falta que el docente descargue casos.json (Resultados → Descargar casos) de exámenes reales y los copie a tests/fixtures/real/; después correr node tools/calibrar.js y decidir si se mueve el umbral.
+
+Cerrada por pedido del docente 2026-12-06. Criterios pendientes sin tildar a propósito (necesitan más hojas reales o prueba con Google real).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Cierre a pedido del docente; lo implementado está en main y node tests/run.js pasa (147).
+<!-- SECTION:FINAL_SUMMARY:END -->

@@ -1,11 +1,11 @@
 ---
 id: METSI-13
 title: Corregir problemas de lectura detectados con 15 exámenes reales
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-18T22:56:00Z'
-updated_date: '2026-11-18T23:18:00Z'
+updated_date: '2026-12-06T19:24:33Z'
 labels:
   - lectura
 dependencies: []
@@ -42,4 +42,12 @@ Primer uso con 15 exámenes reales (20 preguntas, 5 opciones, hoja V4): la app m
 
 <!-- SECTION:NOTES:BEGIN -->
 Sensibilidad 0,16, esquina con grampa, fixtures reales, ubicación de casilleros, X/raya vacías, nombre y aviso de modalidad hechos. Lector reentrenado con --reps 40 (CV por hoja: 88,1% -> 94,0% por dígito). Falta probar en navegador real.
+
+Cerrada por pedido del docente 2026-12-06. Criterios pendientes sin tildar a propósito (necesitan más hojas reales o prueba con Google real).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Cierre a pedido del docente; lo implementado está en main y node tests/run.js pasa (147).
+<!-- SECTION:FINAL_SUMMARY:END -->
