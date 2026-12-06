@@ -18,6 +18,34 @@
     await processFiles(files);
   });
 
+  // Respuestas de alumnos que rindieron en Examen online: una hoja por alumno, sin foto. Nombre y registro vienen del sistema
+  // (no son una lectura a confirmar). Si el registro ya está cargado se saltea, así importar dos veces no duplica.
+  $('resp-import').addEventListener('click', () => $('resp-file').click());
+  $('resp-file').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const r = MetsiRespuestas.parse(await file.text(), state.cfg.numQuestions, state.cfg.numOptions, state.key);
+    if (!r.ok) { alert('No se pudieron importar las respuestas:\n\n' + r.errors.slice(0, 12).map((x) => '• ' + x).join('\n') + (r.errors.length > 12 ? '\n… y ' + (r.errors.length - 12) + ' más' : '')); return; }
+    const yaEstan = new Set(state.sheets.filter((s) => !s.failed && s.registro).map((s) => String(s.registro)));
+    const nuevas = r.hojas.filter((h) => !(h.registro && yaEstan.has(h.registro)));
+    const sinEntregar = nuevas.filter((h) => h.estado !== 'entregado').length;
+    const msg = `Se van a cargar ${nuevas.length} hoja(s) sin foto` + (r.hojas.length - nuevas.length ? ` (${r.hojas.length - nuevas.length} ya estaban por el registro y se saltean)` : '') + '.'
+      + (sinEntregar ? `\n${sinEntregar} no entregaron: se carga lo último que guardaron y queda anotado en el comentario.` : '')
+      + (r.avisos.length ? '\n\nAtención:\n' + r.avisos.map((x) => '• ' + x).join('\n') : '') + '\n\n¿Seguir?';
+    if (!nuevas.length) { alert('No hay hojas nuevas para cargar: todos los registros ya están.'); return; }
+    if (!confirm(msg)) return;
+    const now = Date.now();
+    nuevas.forEach((h) => state.sheets.push({
+      id: newId(), fileName: 'Examen online', fileHash: '', failed: false, origen: 'examen-online', nombre: h.nombre, registro: h.registro, modalidad: null,
+      answers: h.answers, autoAnswers: h.answers.map((a) => a.slice()), autoModalidad: null, createdAt: now, updatedAt: now, photoId: null,
+      comentario: h.estado === 'entregado' ? '' : 'No entregó (' + (h.estado || 'sin estado') + '): última respuesta guardada', review: { flag: false, note: '', q: {} },
+    }));
+    save();
+    renderCards();
+    $('status').textContent = `Listo: ${nuevas.length} hoja(s) importadas de Examen online.`;
+  });
+
   // Procesa una lista de fotos (de la galería o bajadas de Drive), de a una, y muestra el resumen.
   // Cada elemento es un File o { name, load() } (load baja la foto recién cuando le toca, así no se juntan todas en memoria).
   async function processFiles(files, label) {

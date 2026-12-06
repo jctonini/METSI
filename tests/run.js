@@ -1479,6 +1479,23 @@ test('sanitize: los puntos sin definir (null) sobreviven a Drive y al guardado l
   assert.equal(k[0].points, null); assert.equal(k[1].points, 2);
 });
 
+// ---------- respuestas de Examen online (METSI-36) ----------
+test('respuestas de Examen online: arma una hoja por alumno y rechaza lo que no corresponde al examen cargado', () => {
+  const R = require('../js/respuestas.js');
+  const op = ['a', 'b', 'c', 'd', 'e'];
+  const base = () => ({ formato: 'examen-online/respuestas', version: 1, preguntas: [0, 1].map((i) => ({ posicion: i, tipo: 'opciones', opciones: op, correctas: [[0], [1, 2]][i] })),
+    intentos: [{ registro: '100001', nombre: 'Pérez, Ana', estado: 'entregado', respuestas: [{ pregunta: 0, marcadas: [0] }, { pregunta: 1, marcadas: [2, 1, 1] }] }, { registro: '100002', nombre: 'Gómez, Beto', estado: 'bloqueado', respuestas: [] }] });
+  const key = [{ correct: [0] }, { correct: [1, 2] }];
+  const r = R.parse(JSON.stringify(base()), 2, 5, key);
+  assert.ok(r.ok, r.errors.join('|')); assert.equal(r.hojas.length, 2); assert.deepEqual(r.hojas[0].answers, [[0], [1, 2]]); assert.deepEqual(r.hojas[1].answers, [[], []]); assert.equal(r.avisos.length, 0);
+  assert.equal(R.parse(JSON.stringify(base()), 2, 5, [{ correct: [3] }, { correct: [1, 2] }]).avisos.length, 1);
+  const malos = [[(d) => { d.formato = 'otro'; }, /formato/], [(d) => { d.version = 2; }, /versión/], [(d) => { d.preguntas.pop(); }, /1 preguntas.*tiene 2/],
+    [(d) => { d.preguntas[1].opciones = op.slice(0, 4); }, /pregunta 2 tiene 4 opciones/], [(d) => { d.preguntas[0].tipo = 'texto'; }, /texto largo/],
+    [(d) => { d.intentos[0].respuestas[0].marcadas = [7]; }, /no existe/], [(d) => { d.intentos[0].registro = ''; d.intentos[0].nombre = ''; }, /ni registro ni nombre/], [(d) => { delete d.intentos; }, /intentos/]];
+  for (const [f, re] of malos) { const d = base(); f(d); const x = R.parse(JSON.stringify(d), 2, 5, key); assert.equal(x.ok, false); assert.match(x.errors.join('|'), re); }
+  assert.equal(R.parse('no es json', 2, 5).ok, false);
+});
+
 function finish() {
 // ---------- acceso (login y usuarios) ----------
 // Necesita `npm install` (jose y supabase-js); corre en un proceso aparte porque sus pruebas son asincrónicas.

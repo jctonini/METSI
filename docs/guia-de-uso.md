@@ -24,3 +24,13 @@
 
 - Imprimí la hoja **al 100 %** (sin «ajustar a la página»), **en negro**, con las 4 marcas de las esquinas sin recortar.
 - Es de tamaño **A5**: se imprimen **2 por hoja A4** apaisada, y después se corta por la mitad.
+
+## Importar las respuestas de Examen online
+
+Para los alumnos que rindieron en Examen online (sin hoja en papel): en **Corregir**, el botón **Importar respuestas de Examen online** carga el archivo de respuestas que baja el panel de esa app (formato en `docs/formato-exportacion.md` del repositorio de Examen online).
+
+- Antes tiene que estar cargado **el mismo examen** (se puede importar desde el archivo que baja Examen online) y **los puntos definidos**: sin eso la pestaña Corregir no abre.
+- Crea una hoja por alumno, sin foto, con el nombre y el registro que ya trae el sistema (no hay que confirmarlos). Se corrige con la misma clave y el mismo puntaje que las hojas de papel.
+- Si el registro ya está cargado, se saltea: importar dos veces no duplica.
+- Quien no entregó se carga con lo último que guardó y queda anotado en el comentario.
+- Avisa si el archivo no coincide con el examen (otra cantidad de preguntas u opciones, o una clave distinta). Las preguntas de texto largo todavía no se pueden importar.

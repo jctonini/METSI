@@ -14,7 +14,7 @@ Corregir a mano exámenes multiple choice en papel lleva mucho tiempo (unos 80 a
 ## Datos
 Diccionario completo en `docs/informe/diccionario-de-datos.md`. Resumen:
 - **examen**: título, cantidad de preguntas, opciones (2 a 6), casilleros del registro (1 a 9), modalidades, peso de las incorrectas (0 a 1) y sensibilidad de lectura; **clave**: opciones correctas y puntos de cada pregunta.
-- **hoja**: foto, versión de hoja, nombre, registro, modalidad, respuestas leídas y finales, marcas de revisión.
+- **hoja**: foto (o sin foto, si se importó de Examen online), versión de hoja, nombre, registro, modalidad, respuestas leídas y finales, marcas de revisión.
 - **resultados** (`resultados.csv`) y **casos a revisar** (`casos.json`, sin nombres ni registros).
 - **usuarios** (Supabase): email y rol (`admin` o `docente`).
 

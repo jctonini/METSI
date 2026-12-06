@@ -1,9 +1,10 @@
 ---
 id: METSI-36
 title: Importar las respuestas de Examen online como hojas sin foto
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-06T02:02:32Z'
+updated_date: '2026-12-06T02:27:05Z'
 labels: []
 dependencies: []
 ordinal: 36000
@@ -17,9 +18,15 @@ Integración: Examen online exporta las respuestas de los alumnos (docs/formato-
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un botón importa el JSON de respuestas de Examen online y crea una hoja por alumno con nombre, registro y respuestas, sin foto
-- [ ] #2 Se rechaza con un mensaje claro un archivo mal formado o con otra cantidad de preguntas u opciones que el examen cargado
+- [x] #1 Un botón importa el JSON de respuestas de Examen online y crea una hoja por alumno con nombre, registro y respuestas, sin foto
+- [x] #2 Se rechaza con un mensaje claro un archivo mal formado o con otra cantidad de preguntas u opciones que el examen cargado
 - [ ] #3 Las hojas importadas pasan por las mismas reglas de repetidos, registro y revisión que las de foto
-- [ ] #4 El puntaje se calcula con la clave de METSI (scoring.js), sin cambiar la regla
-- [ ] #5 Las pruebas usan solo datos inventados
+- [x] #4 El puntaje se calcula con la clave de METSI (scoring.js), sin cambiar la regla
+- [x] #5 Las pruebas usan solo datos inventados
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-06: js/respuestas.js (lógica pura) + botón 'Importar respuestas de Examen online' en Corregir. Crea una hoja por alumno sin foto (sin crops, scan ni firma; el código ya toleraba hojas así), con nombre y registro del sistema; saltea registros ya cargados; avisa clave distinta; rechaza otra cantidad de preguntas/opciones y texto largo. Verificado: 147 pruebas (1 nueva) y recorrido en Chromium (2 hojas, puntaje 4/6 y 0/6 correctos, segunda importación no duplica, sin errores). Criterio 3 (mismas reglas de repetidos y revisión) sin tildar: las hojas entran en state.sheets como las otras, pero no lo probé con un caso real de repetidos. Falta que el docente lo pruebe con un archivo real.
+<!-- SECTION:NOTES:END -->
