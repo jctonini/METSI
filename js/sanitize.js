@@ -62,7 +62,7 @@
     if (!Array.isArray(key) || key.length < numQuestions || key.length > 100) return null;
     return key.map((k) => ({
       correct: (isObj(k) && Array.isArray(k.correct) ? k.correct : []).filter((i) => isInt(i, 0, numOptions - 1)),
-      points: Math.min(1000, Math.max(0, num(isObj(k) ? k.points : 1, 1))),
+      points: isObj(k) && k.points === null ? null : Math.min(1000, Math.max(0, num(isObj(k) ? k.points : 1, 1))), // null = todavía sin definir
     }));
   }
 

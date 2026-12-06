@@ -8,6 +8,7 @@
     b.addEventListener('click', () => showTab(b.dataset.tab));
   });
   function showTab(name) {
+    if ((name === 'scan' || name === 'results') && App.pointsPending()) { alert('Antes de corregir tenés que definir los puntos de cada pregunta (pestaña Examen).'); name = 'exam'; }
     document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
     document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.id === 'tab-' + name));
     if (name === 'sheet') App.renderSheet();

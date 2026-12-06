@@ -18,7 +18,7 @@
       formato: FORMAT, version: VERSION,
       titulo: cfg.title || '',
       preguntas: cfg.numQuestions, opciones: cfg.numOptions, penalizacion: cfg.penalty,
-      clave: key.slice(0, cfg.numQuestions).map((k) => ({ correctas: k.correct.slice().sort((a, b) => a - b).map((i) => LETTERS[i]), puntos: k.points })),
+      clave: key.slice(0, cfg.numQuestions).map((k) => ({ correctas: k.correct.slice().sort((a, b) => a - b).map((i) => LETTERS[i]), ...(k.points === null || k.points === undefined ? {} : { puntos: k.points }) })),
     };
   }
 
@@ -26,7 +26,7 @@
   const num = (v) => (typeof v === 'string' ? Number(v.replace(',', '.')) : v);
 
   // `limits.maxQuestions(numOptions)`: cuántas preguntas entran en la hoja con esas opciones (opcional).
-  // Devuelve { ok, errors, exam: { title, numQuestions, numOptions, penalty, key: [{correct:[idx], points}] } }.
+  // Devuelve { ok, errors, exam: { title, numQuestions, numOptions, penalty, key: [{correct:[idx], points: número o null si el archivo no lo trae}] } }.
   function parse(text, limits) {
     const errors = [];
     let d;
@@ -63,8 +63,9 @@
           if (j < 0 || (isInt(no) && j >= no)) errors.push(`Pregunta ${q}: la opción "${l}" no existe${isInt(no) ? ' (hay ' + [...LETTERS.slice(0, no)].join(', ') + ')' : ''}.`);
           else if (!idx.includes(j)) idx.push(j);
         }
-        const pts = num(k.puntos);
-        if (typeof pts !== 'number' || !isFinite(pts) || pts < 0) errors.push(`Pregunta ${q}: "puntos" tiene que ser un número desde 0.`);
+        // Los puntos se definen al corregir: pueden faltar (null) y la app no deja avanzar hasta cargarlos.
+        const pts = k.puntos === undefined || k.puntos === null || k.puntos === '' ? null : num(k.puntos);
+        if (pts !== null && (typeof pts !== 'number' || !isFinite(pts) || pts < 0)) errors.push(`Pregunta ${q}: "puntos" tiene que ser un número desde 0.`);
         key.push({ correct: idx.sort((a, b) => a - b), points: pts });
       });
     }

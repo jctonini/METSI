@@ -131,6 +131,9 @@
     alert(`Examen importado: ${x.numQuestions} preguntas, ${x.numOptions} opciones, descuento ${fmt(x.penalty)}.`);
   });
 
+  // Cuántas preguntas de la clave todavía no tienen puntos (vienen de un archivo que no los trae).
+  function pointsPending() { return state.key.slice(0, state.cfg.numQuestions).filter((k) => k.points === null || k.points === undefined).length; }
+  App.pointsPending = pointsPending;
   function renderKey() {
     const box = $('key');
     box.innerHTML = '';
@@ -153,19 +156,21 @@
         row.appendChild(chip);
       }
       const pts = document.createElement('input');
-      pts.type = 'number'; pts.min = 0; pts.step = 0.25; pts.value = k.points;
+      pts.type = 'number'; pts.min = 0; pts.step = 0.25; pts.value = k.points === null ? '' : k.points; pts.placeholder = 'pts'; if (k.points === null) pts.classList.add('falta');
       pts.className = 'pts';
       pts.addEventListener('change', () => {
-        k.points = Math.max(0, Number(pts.value) || 0);
+        k.points = pts.value === '' ? null : Math.max(0, Number(pts.value) || 0);
         save(); renderKey(); rescoreEverything();
       });
       row.appendChild(pts);
       const lbl = document.createElement('span');
       lbl.className = 'ptslabel';
-      lbl.textContent = k.correct.length === 0 ? 'pts · anulada' : k.correct.length > 1 ? `pts · ${fmt(k.points / k.correct.length)} c/u` : 'pts';
+      lbl.textContent = k.correct.length === 0 ? 'pts · anulada' : k.points === null ? 'pts · falta' : k.correct.length > 1 ? `pts · ${fmt(k.points / k.correct.length)} c/u` : 'pts';
       row.appendChild(lbl);
       box.appendChild(row);
     });
+    const faltan = pointsPending();
+    $('pts-faltan').textContent = faltan ? `Faltan los puntos de ${faltan} pregunta${faltan > 1 ? 's' : ''}: hasta cargarlos no se puede pasar a Corregir ni a Resultados.` : '';
     $('max-total').textContent = fmt(state.key.reduce((s, k) => s + (Number(k.points) || 0), 0));
   }
   function rescoreEverything() { /* el puntaje se calcula al dibujar; esto refresca vistas abiertas */

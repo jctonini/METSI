@@ -1462,6 +1462,23 @@ test('guardado diferido: flush guarda ya (al cerrar la página) y cancel descart
   finish();
 })();
 
+// ---------- archivo de examen sin puntos (METSI-35) ----------
+test('examen: se importa sin puntos (quedan null), con puntos si vienen, y al exportar no escribe lo que falta', () => {
+  const EF = require('../js/examfile.js');
+  const sin = EF.parse(JSON.stringify({ formato: 'metsi-examen', version: 1, titulo: 'Parcial', preguntas: 2, opciones: 5, clave: [{ correctas: ['B'] }, { correctas: ['A', 'C'], puntos: 3 }] }));
+  assert.ok(sin.ok, sin.errors.join('|'));
+  assert.equal(sin.exam.key[0].points, null); assert.equal(sin.exam.key[1].points, 3); assert.equal(sin.exam.penalty, 0.33);
+  const malo = EF.parse(JSON.stringify({ formato: 'metsi-examen', preguntas: 1, opciones: 5, clave: [{ correctas: ['B'], puntos: -1 }] }));
+  assert.equal(malo.ok, false);
+  const out = EF.build({ title: 'Parcial', numQuestions: 2, numOptions: 5, penalty: 0.33 }, sin.exam.key);
+  assert.ok(!('puntos' in out.clave[0])); assert.equal(out.clave[1].puntos, 3);
+});
+test('sanitize: los puntos sin definir (null) sobreviven a Drive y al guardado local', () => {
+  const { cleanKey } = require('../js/sanitize.js');
+  const k = cleanKey([{ correct: [1], points: null }, { correct: [], points: 2 }], 2, 5);
+  assert.equal(k[0].points, null); assert.equal(k[1].points, 2);
+});
+
 function finish() {
 // ---------- acceso (login y usuarios) ----------
 // Necesita `npm install` (jose y supabase-js); corre en un proceso aparte porque sus pruebas son asincrónicas.
