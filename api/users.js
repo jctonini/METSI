@@ -60,6 +60,7 @@ module.exports = async (req, res, deps) => {
     }
     const id = String(body.id || '');
     if (!id) return send(res, 400, { error: 'Falta el usuario' });
+    if (!/^[A-Za-z0-9-]{1,64}$/.test(id)) return send(res, 400, { error: 'Usuario no válido' });
     if (req.method === 'PATCH') {
       if (id === me.id && (body.active === false || (body.role && body.role !== 'admin'))) return send(res, 400, { error: 'No podés desactivarte ni quitarte el rol de admin a vos mismo' });
       const attrs = {};

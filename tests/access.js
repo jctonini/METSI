@@ -66,7 +66,7 @@ test('supabase: el script se sirve desde el propio sitio, igual al del paquete n
   const copia = fs.readFileSync(path.join(root, 'public/supabase.js'));
   const npm = fs.readFileSync(path.join(root, 'node_modules/@supabase/supabase-js/dist/umd/supabase.js'));
   assert.ok(copia.equals(npm), 'public/supabase.js no coincide con la versión instalada: copiala de nuevo desde node_modules');
-  assert.equal(require('../package.json').dependencies['@supabase/supabase-js'], '2.45.4', 'versión fijada sin rango');
+  assert.equal(require('../package.json').dependencies['@supabase/supabase-js'], '2.50.0', 'versión fijada sin rango');
   for (const f of ['public/login.html', 'js/account.js', 'index.html', 'vercel.json', 'server/headers.js']) {
     assert.ok(!/jsdelivr/.test(fs.readFileSync(path.join(root, f), 'utf8')), f + ' todavía menciona jsdelivr');
   }
