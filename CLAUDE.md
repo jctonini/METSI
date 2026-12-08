@@ -26,3 +26,7 @@ Do not edit Backlog task, draft, document, decision, or milestone markdown files
 ## Reglas del proyecto
 
 Las reglas permanentes de METSI (problema, reglas del negocio, permisos, reglas técnicas y de trabajo) están en `AGENTS.md`. Leelo antes de cada tarea.
+
+## Herramientas opcionales
+
+CLI-Anything (skill `cli-hub-meta-skill`, instalado por el docente con `npx skills add HKUDS/CLI-Anything --skill cli-hub-meta-skill -g -y`) está disponible, pero solo se usa si la tarea lo pide, por ejemplo editar una imagen o un video con un programa externo. No es parte del flujo normal de este proyecto. Instala paquetes de terceros con pip: revisar `cli-hub info <nombre>` antes de instalar, y no usarlo con datos de alumnos.
