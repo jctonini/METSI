@@ -111,5 +111,10 @@
     return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
-  Object.assign(App, { $, state, replaceState, memory, Photos, save, touch, removeSheet, scoreOf, loadSettings, saveSettings, clientId, layout, letters, fmt, escapeHtml, newId, defaults, fixCfg, load, MAX_SIDE, THUMB_SIDE });
+  // Avisa al servidor de lo que hizo el docente para el registro de actividad (solo la acción y una cantidad). Nunca frena ni rompe la acción.
+  const registrar = (accion, cantidad) => {
+    try { fetch('/api/actividad', { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion, cantidad }) }).catch(() => {}); } catch (e) { /* no importa */ }
+  };
+
+  Object.assign(App, { registrar, $, state, replaceState, memory, Photos, save, touch, removeSheet, scoreOf, loadSettings, saveSettings, clientId, layout, letters, fmt, escapeHtml, newId, defaults, fixCfg, load, MAX_SIDE, THUMB_SIDE });
 })();

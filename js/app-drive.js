@@ -203,9 +203,9 @@
   }
 
   $('sync-btn').addEventListener('click', () => {
-    if (!clientId()) App.showTab('drive'); else runSync();
+    if (!clientId()) App.showTab('drive'); else { App.registrar('sincronizar_drive'); runSync(); }
   });
-  $('drive-connect').addEventListener('click', () => { persistClientId(); runSync(); });
+  $('drive-connect').addEventListener('click', () => { persistClientId(); App.registrar('sincronizar_drive'); runSync(); });
   function persistClientId() {
     const st = loadSettings();
     st.clientId = $('drive-client').value.trim();

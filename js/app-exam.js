@@ -128,6 +128,7 @@
     });
     if (done === false) { state.key = prevKey; fillConfig(); renderKey(); return; } // canceló: queda todo como estaba
     fillConfig(); renderKey(); rescoreEverything();
+    App.registrar('importar_examen', x.numQuestions);
     alert(`Examen importado: ${x.numQuestions} preguntas, ${x.numOptions} opciones, descuento ${fmt(x.penalty)}.`);
   });
 

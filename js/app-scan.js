@@ -43,12 +43,14 @@
     }));
     save();
     renderCards();
+    App.registrar('importar_respuestas', nuevas.length);
     $('status').textContent = `Listo: ${nuevas.length} hoja(s) importadas de Examen online.`;
   });
 
   // Procesa una lista de fotos (de la galería o bajadas de Drive), de a una, y muestra el resumen.
   // Cada elemento es un File o { name, load() } (load baja la foto recién cuando le toca, así no se juntan todas en memoria).
   async function processFiles(files, label) {
+    if (files.length) App.registrar('cargar_fotos', files.length);
     const notDownloaded = [];
     // Después de cada foto se guarda el estado: si la pestaña se cierra a mitad de la tanda, no se pierde lo ya leído.
     const tally = await MetsiBatch.runBatch(files, async (item) => {

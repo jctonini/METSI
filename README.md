@@ -247,7 +247,7 @@ Regenera `js/digit-model.js` y `tests/fixtures/digits-sample.json`. Entrena con 
 - `js/version.js`: número de versión. **Generado** por `tools/version.js`.
 
 **Servidor (Vercel)**
-- `api/app.js`: sirve la app solo con sesión válida. `api/users.js`: administración de usuarios y lista de actividad (solo admin); `api/session.js` y `api/users.js` anotan en la tabla `actividad` (`server/actividad.js`) los ingresos, salidas y cambios de usuarios, sin contraseñas ni datos de alumnos; se guardan 12 meses. La pestaña Usuarios los muestra de a 50 por página, con filtro por usuario y rango de fechas, y permite descargar el CSV completo (con los mismos filtros). `api/config.js`: datos públicos de Supabase para el navegador.
+- `api/app.js`: sirve la app solo con sesión válida. `api/users.js`: administración de usuarios y lista de actividad (solo admin); `api/session.js` y `api/users.js` anotan en la tabla `actividad` (`server/actividad.js`) los ingresos, salidas y cambios de usuarios, sin contraseñas ni datos de alumnos; se guardan 12 meses. También quedan, informadas por la app (`api/actividad.js`, solo la acción y una cantidad): descargar el CSV, copiar los resultados, sincronizar con Drive, importar un examen o respuestas de Examen online y cargar fotos. La pestaña Usuarios los muestra de a 50 por página, con filtro por usuario y rango de fechas, y permite descargar el CSV completo (con los mismos filtros). `api/config.js`: datos públicos de Supabase para el navegador.
 - `server/auth.js`: verificación de la sesión de Supabase.
 - `public/login.*`: pantalla de ingreso (lo único público).
 

@@ -88,7 +88,9 @@
   $('dl-csv').addEventListener('click', () => {
     if (blockExport()) return;
     const sep = $('csv-sep').value;
-    const text = '﻿' + toDelimited(exportRows(sep), sep);
+    const filas = exportRows(sep);
+    App.registrar('exportar_csv', Math.max(0, filas.length - 1));
+    const text = '﻿' + toDelimited(filas, sep);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
     const name = (state.cfg.title || 'resultados').replace(/[^\w\-áéíóúñÁÉÍÓÚÑ ]+/g, '').trim().replace(/\s+/g, '_');
@@ -100,7 +102,9 @@
   $('copy-tsv').addEventListener('click', async () => {
     if (blockExport()) return;
     // Al pegar en una planilla de Sheets o Excel se usa punto como decimal si el separador no es ';'.
-    const text = toDelimited(exportRows(','), '\t');
+    const filas = exportRows(',');
+    App.registrar('exportar_tsv', Math.max(0, filas.length - 1));
+    const text = toDelimited(filas, '\t');
     try {
       await navigator.clipboard.writeText(text);
       alert('Copiado. Pegalo en una celda de Excel o Google Sheets.');

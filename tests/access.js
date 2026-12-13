@@ -5,6 +5,7 @@ const jose = require('jose');
 const app = require('../api/app.js');
 const users = require('../api/users.js');
 const session = require('../api/session.js');
+const actividadApi = require('../api/actividad.js');
 const { parseCookies } = require('../server/auth.js');
 
 const URL_ = 'https://demo.supabase.co';
@@ -223,6 +224,21 @@ test('actividad: se pagina de a 50, se filtra por usuario y fechas y se puede tr
   assert.equal((await get('&desde=basura')).total, 120); // una fecha inválida se ignora
   const doc = await sign({ app_metadata: {} }, { sub: 'u2' });
   assert.equal((await call(users, { method: 'GET', url: '/api/users?actividad=1&todo=1', headers: { authorization: 'Bearer ' + doc } }, m)).statusCode, 403);
+});
+test('actividad de la app: el docente avisa de exportar, importar y cargar fotos; solo acciones y cantidades válidas, sin datos de alumnos', async () => {
+  const m = mockSupabase();
+  const doc = { authorization: 'Bearer ' + await sign({ app_metadata: {}, email: 'doc@x.com' }, { sub: 'u2' }) };
+  const post = (body, h) => call(actividadApi, { method: 'POST', headers: h || doc, body }, m);
+  assert.equal((await post({ accion: 'cargar_fotos', cantidad: 12 }, {})).statusCode, 401); // sin sesión
+  assert.equal((await call(actividadApi, { method: 'GET', headers: doc }, m)).statusCode, 405);
+  assert.equal((await post({ accion: 'borrar_todo', cantidad: 1 })).statusCode, 400);
+  for (const c of [-1, 1.5, '7', 1e6]) assert.equal((await post({ accion: 'cargar_fotos', cantidad: c })).statusCode, 400);
+  assert.equal((await post({ accion: 'cargar_fotos', cantidad: 12, nombre: 'Ana Pérez', registro: '1234567', titulo: 'Parcial' })).statusCode, 200);
+  assert.equal((await post({ accion: 'sincronizar_drive' })).statusCode, 200);
+  assert.deepEqual(m.actividad.map((a) => [a.accion, a.email, a.detalle]), [['cargar_fotos', 'doc@x.com', { cantidad: 12 }], ['sincronizar_drive', 'doc@x.com', null]]);
+  assert.ok(!JSON.stringify(m.actividad).match(/Ana|1234567|Parcial/), 'no se guardan datos de alumnos');
+  m.estado.falla = true; // si el registro falla, la app no se entera
+  assert.equal((await post({ accion: 'exportar_csv', cantidad: 3 })).statusCode, 200);
 });
 test('users: un rol que no sea admin ni docente se rechaza con 400 y no toca la base', async () => {
   const m = mockSupabase();
