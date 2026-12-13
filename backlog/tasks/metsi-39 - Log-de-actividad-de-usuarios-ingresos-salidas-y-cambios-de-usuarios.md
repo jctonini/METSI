@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-13T03:06:20Z'
-updated_date: '2026-12-13T03:15:57Z'
+updated_date: '2026-12-13T03:35:20Z'
 labels: []
 dependencies: []
 ordinal: 39000
@@ -32,6 +32,8 @@ El docente/admin quiere saber quién ingresó y quién cambió usuarios o roles 
 Implementado: supabase/001-actividad.sql, server/actividad.js, registro en api/session.js y api/users.js, GET /api/users?actividad=1 (solo admin, últimas 200, purga de más de 12 meses), sección Actividad reciente en la pestaña Usuarios, test en tests/access.js, README y AGENTS. Decisiones confirmadas por el docente: solo METSI por ahora; ingresos/salidas exitosos y cambios de usuarios; solo admin, sin filtros por ahora; eventos desde el servidor (sin clics ni vistas de página). Falta: correr 001-actividad.sql en Supabase y probar en producción.
 
 Corrección posterior: el ingreso se anotaba en cada renovación de la cookie (/api/session se llama al cargar la app y al renovar el token). Ahora se anota una vez por inicio de sesión, usando el claim session_id del token.
+
+Confirmado en producción por el docente (CSV del 13/12): tras la corrección, recargar la app varias veces sin cerrar sesión no agrega ingresos; el token real de Supabase trae session_id.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
