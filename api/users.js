@@ -7,6 +7,7 @@
 // El rol se guarda en app_metadata.role y la baja usa `ban_duration` de Supabase.
 const { tokenFromRequest, verifyToken } = require('../server/auth.js');
 const { apply: securityHeaders } = require('../server/headers.js');
+const { cliente, registrar, ultimas } = require('../server/actividad.js');
 
 const ROLES = ['admin', 'docente'];
 const BAN = '876000h'; // ~100 años: equivale a "desactivado"
@@ -36,11 +37,16 @@ module.exports = async (req, res, deps) => {
   if (!me) return send(res, 401, { error: 'Sesión no válida' });
   if (me.role !== 'admin') return send(res, 403, { error: 'Solo el administrador puede gestionar usuarios' });
 
-  const createClient = (deps && deps.createClient) || require('@supabase/supabase-js').createClient;
-  const admin = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } }).auth.admin;
+  const sb = cliente(env, deps), admin = sb.auth.admin;
+  const log = (accion, detalle) => registrar(sb, me, accion, detalle);
   const fail = (e) => send(res, e && e.status >= 400 && e.status < 500 ? e.status : 500, { error: (e && e.message) || 'Error' });
 
   try {
+    if (req.method === 'GET' && new URL(req.url || '/', 'http://x').searchParams.has('actividad')) {
+      const { data, error } = await ultimas(sb, (deps && deps.ahora) ? deps.ahora() : Date.now());
+      if (error) return fail(error);
+      return send(res, 200, { actividad: data });
+    }
     if (req.method === 'GET') {
       const { data, error } = await admin.listUsers({ page: 1, perPage: 200 });
       if (error) return fail(error);
@@ -56,6 +62,7 @@ module.exports = async (req, res, deps) => {
       const role = body.role === 'admin' ? 'admin' : 'docente';
       const { data, error } = await admin.createUser({ email, password, email_confirm: true, app_metadata: { role } });
       if (error) return fail(error);
+      await log('usuario_alta', { usuario: email, rol: role });
       return send(res, 201, { user: publicUser(data.user) });
     }
     const id = String(body.id || '');
@@ -73,12 +80,17 @@ module.exports = async (req, res, deps) => {
       if (!Object.keys(attrs).length) return send(res, 400, { error: 'Nada para cambiar' });
       const { data, error } = await admin.updateUserById(id, attrs);
       if (error) return fail(error);
+      const de = { usuario: data.user.email };
+      if (typeof body.active === 'boolean') await log(body.active ? 'usuario_activar' : 'usuario_desactivar', de);
+      if (body.password != null) await log('usuario_clave', de);
+      if (body.role) await log('usuario_rol', { ...de, rol: attrs.app_metadata.role });
       return send(res, 200, { user: publicUser(data.user) });
     }
     if (req.method === 'DELETE') {
       if (id === me.id) return send(res, 400, { error: 'No podés borrarte a vos mismo' });
       const { error } = await admin.deleteUser(id);
       if (error) return fail(error);
+      await log('usuario_borrar', { id });
       return send(res, 200, { ok: true });
     }
     res.setHeader('Allow', 'GET, POST, PATCH, DELETE');

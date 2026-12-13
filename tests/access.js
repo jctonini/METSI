@@ -30,7 +30,13 @@ function mockSupabase() {
     updateUserById: async (id, a) => { const u = db.get(id); if (a.ban_duration) u.banned_until = a.ban_duration === 'none' ? null : new Date(Date.now() + 1e10).toISOString(); if (a.app_metadata) u.app_metadata = a.app_metadata; return { data: { user: u }, error: null }; },
     deleteUser: async (id) => { db.delete(id); return { error: null }; },
   };
-  return { db, createClient: () => ({ auth: { admin } }) };
+  const actividad = [], estado = { falla: false };
+  const from = () => ({
+    insert: async (r) => { if (estado.falla) throw new Error('tabla caída'); actividad.push({ fecha: new Date().toISOString(), ...r }); return { error: null }; },
+    delete: () => ({ lt: async () => ({ error: null }) }),
+    select: () => ({ order: () => ({ limit: async () => ({ data: [...actividad].reverse(), error: null }) }) }),
+  });
+  return { db, actividad, estado, createClient: () => ({ auth: { admin }, from }) };
 }
 
 const tests = [];
@@ -166,6 +172,28 @@ test('users: el admin lista, crea, desactiva, cambia contraseña y borra', async
   assert.equal((await call(users, { method: 'PATCH', headers: h, body: { id: 'u2', password: '87654321' } }, m)).statusCode, 200);
   assert.equal((await call(users, { method: 'DELETE', headers: h, body: { id: 'u2' } }, m)).statusCode, 200);
   assert.ok(!m.db.has('u2'));
+});
+test('actividad: ingresos, salidas y cambios de usuarios quedan registrados sin contraseñas; solo el admin los ve y un fallo no frena la acción', async () => {
+  const m = mockSupabase();
+  const tok = await sign({ app_metadata: { role: 'admin' }, email: 'admin@x.com' }, { sub: 'u1' });
+  const h = { authorization: 'Bearer ' + tok };
+  await call(session, { method: 'POST', headers: {}, body: { access_token: tok } }, m);
+  await call(users, { method: 'POST', headers: h, body: { email: 'nuevo@x.com', password: 'secreta123' } }, m);
+  await call(users, { method: 'PATCH', headers: h, body: { id: 'u2', active: false } }, m);
+  await call(users, { method: 'PATCH', headers: h, body: { id: 'u2', password: 'otra-clave-1' } }, m);
+  await call(users, { method: 'PATCH', headers: h, body: { id: 'u2', role: 'admin' } }, m);
+  await call(users, { method: 'DELETE', headers: h, body: { id: 'u2' } }, m);
+  await call(session, { method: 'DELETE', headers: { authorization: 'Bearer ' + tok } }, m);
+  assert.deepEqual(m.actividad.map((a) => a.accion), ['ingreso', 'usuario_alta', 'usuario_desactivar', 'usuario_clave', 'usuario_rol', 'usuario_borrar', 'salida']);
+  assert.ok(m.actividad.every((a) => a.email === 'admin@x.com'));
+  assert.ok(!JSON.stringify(m.actividad).match(/secreta123|otra-clave-1/), 'no se guardan contraseñas');
+  const ver = JSON.parse((await call(users, { method: 'GET', url: '/api/users?actividad=1', headers: h }, m)).body);
+  assert.equal(ver.actividad.length, 7); assert.equal(ver.actividad[0].accion, 'salida'); // la más nueva primero
+  const doc = await sign({ app_metadata: {} }, { sub: 'u2' });
+  assert.equal((await call(users, { method: 'GET', url: '/api/users?actividad=1', headers: { authorization: 'Bearer ' + doc } }, m)).statusCode, 403);
+  m.estado.falla = true; // si el registro falla, la acción sigue andando
+  assert.equal((await call(users, { method: 'PATCH', headers: h, body: { id: 'u1', password: 'clave-nueva-1' } }, m)).statusCode, 200);
+  assert.equal((await call(session, { method: 'POST', headers: {}, body: { access_token: tok } }, m)).statusCode, 200);
 });
 test('users: un rol que no sea admin ni docente se rechaza con 400 y no toca la base', async () => {
   const m = mockSupabase();

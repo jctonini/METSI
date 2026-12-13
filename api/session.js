@@ -4,7 +4,8 @@
 //   POST   /api/session {access_token}  -> verifica el token de Supabase y lo deja en la cookie
 //   DELETE /api/session                 -> borra la cookie (cerrar sesión)
 // Si este endpoint falla, el navegador usa el método anterior (cookie escrita desde la página) para no dejar a nadie afuera.
-const { COOKIE, verifyToken } = require('../server/auth.js');
+const { COOKIE, tokenFromRequest, verifyToken } = require('../server/auth.js');
+const { cliente, registrar } = require('../server/actividad.js');
 const { apply: securityHeaders } = require('../server/headers.js');
 
 const send = (res, code, obj) => {
@@ -19,6 +20,8 @@ module.exports = async (req, res, deps) => {
   const env = (deps && deps.env) || process.env;
   securityHeaders(res, env);
   if (req.method === 'DELETE') {
+    const quien = await verifyToken(tokenFromRequest(req), env, deps);
+    if (quien) await registrar(cliente(env, deps), quien, 'salida');
     res.setHeader('Set-Cookie', COOKIE + '=; Max-Age=0' + flags(req));
     return send(res, 200, { ok: true });
   }
@@ -31,6 +34,7 @@ module.exports = async (req, res, deps) => {
   const token = body && typeof body.access_token === 'string' ? body.access_token : '';
   const user = await verifyToken(token, env, deps);
   if (!user) return send(res, 401, { error: 'Sesión no válida' });
+  await registrar(cliente(env, deps), user, 'ingreso');
   const age = Math.max(60, Math.floor(user.exp - Date.now() / 1000));
   res.setHeader('Set-Cookie', COOKIE + '=' + token + '; Max-Age=' + age + flags(req));
   return send(res, 200, { ok: true });

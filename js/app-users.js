@@ -4,8 +4,8 @@
   const $ = (id) => document.getElementById(id);
   let me = '';
 
-  async function api(method, body) {
-    const res = await fetch('/api/users', {
+  async function api(method, body, query) {
+    const res = await fetch('/api/users' + (query || ''), {
       method,
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (await App.authToken()) },
       body: body ? JSON.stringify(body) : undefined,
@@ -17,7 +17,20 @@
   const say = (t, bad) => { const s = $('users-status'); s.textContent = t || ''; s.style.color = bad ? 'var(--danger)' : ''; };
   const act = async (fn) => { try { say(''); await fn(); await render(); } catch (e) { say(e.message, true); } };
 
+  const ACCION = { ingreso: 'Ingresó', salida: 'Salió', usuario_alta: 'Creó un usuario', usuario_activar: 'Reactivó un usuario', usuario_desactivar: 'Desactivó un usuario', usuario_clave: 'Cambió una contraseña', usuario_rol: 'Cambió un rol', usuario_borrar: 'Borró un usuario' };
+  async function actividad() {
+    const { actividad: filas } = await api('GET', null, '?actividad=1');
+    const tb = $('actividad-body'); tb.textContent = '';
+    filas.forEach((f) => {
+      const tr = document.createElement('tr');
+      const d = f.detalle || {};
+      [new Date(f.fecha).toLocaleString('es-AR'), f.email || '', ACCION[f.accion] || f.accion, [d.usuario || d.id, d.rol].filter(Boolean).join(' · ')].forEach((t) => { const td = document.createElement('td'); td.textContent = t; tr.appendChild(td); });
+      tb.appendChild(tr);
+    });
+  }
+
   async function render() {
+    actividad().catch(() => {}); // si falla, la lista de usuarios igual se muestra
     const { users, me: id } = await api('GET');
     me = id;
     const tb = $('users-body');
