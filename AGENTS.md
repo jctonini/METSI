@@ -59,6 +59,7 @@ No se conecta con MiEcon; no compara con el listado de inscriptos; no convierte 
 - No editar a mano `js/digit-model.js` ni `js/version.js` (se generan). No cambiar la geometría de las versiones de hoja ya impresas: una prueba por versión fija sus posiciones.
 - Las tareas se llevan con el comando `backlog`; no editar a mano los archivos de `backlog/`.
 - Lo que no se probó en un navegador real o en producción se dice así; no se da por verificado.
+- **Archivos exportados:** el nombre incluye el nombre de la app (por ejemplo `metsi-actividad.csv`). Vale para todas las apps (METSI, Examen online, ejez3d).
 
 ## Reglas de trabajo
 - Explicame el plan en español simple y esperá mi aprobación antes de los cambios grandes.

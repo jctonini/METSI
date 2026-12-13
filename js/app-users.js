@@ -47,7 +47,7 @@
     const rows = [['Fecha', 'Usuario', 'Acción', 'Detalle'], ...filas.map((f) => [new Date(f.fecha).toLocaleString('es-AR'), f.email || '', ACCION[f.accion] || f.accion, detalleDe(f)])];
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['\uFEFF' + window.MetsiCsv.toDelimited(rows, ';')], { type: 'text/csv;charset=utf-8' }));
-    a.download = 'actividad.csv';
+    a.download = 'metsi-actividad.csv';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     say(filas.length + ' registros descargados.');
