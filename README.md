@@ -135,6 +135,7 @@ Pasos:
    - `SUPABASE_ANON_KEY`: la clave `anon` / publishable.
    - `SUPABASE_SERVICE_ROLE_KEY`: la clave `service_role` / secret. **Es secreta: solo va en Vercel, nunca en el código ni en el navegador.**
    - `SUPABASE_JWT_SECRET`: solo si tu proyecto de Supabase usa el secreto JWT antiguo (HS256). Si usa claves asimétricas, no la cargues.
+   - Registro de actividad: en el **SQL Editor** corré `supabase/001-actividad.sql` (crea la tabla `actividad`). Hay que correrlo **antes** de publicar esa versión; si no, el registro no guarda nada, pero la app y el login siguen andando.
 5. Hacé un nuevo deploy, entrá a la URL de Vercel, ingresá con tu usuario y creá los docentes desde **👥 Usuarios**.
 
 ### Google Drive (sincronización)
@@ -241,12 +242,12 @@ Regenera `js/digit-model.js` y `tests/fixtures/digits-sample.json`. Entrena con 
 - `js/app-scan.js`: pestaña «Corregir» (fotos, lectura, registro sugerido, duplicados, casos a revisar).
 - `js/app-results.js`: pestaña «Resultados» y exportación a CSV.
 - `js/app-drive.js`: pestaña «Drive» y sincronización.
-- `js/app-users.js`: pestaña «Usuarios» (solo admin).
+- `js/app-users.js`: pestaña «Usuarios» (solo admin), con la lista de actividad reciente.
 - `js/app.js`: pestañas y arranque.
 - `js/version.js`: número de versión. **Generado** por `tools/version.js`.
 
 **Servidor (Vercel)**
-- `api/app.js`: sirve la app solo con sesión válida. `api/users.js`: administración de usuarios (solo admin). `api/config.js`: datos públicos de Supabase para el navegador.
+- `api/app.js`: sirve la app solo con sesión válida. `api/users.js`: administración de usuarios y lista de actividad (solo admin); `api/session.js` y `api/users.js` anotan en la tabla `actividad` (`server/actividad.js`) los ingresos, salidas y cambios de usuarios, sin contraseñas ni datos de alumnos; se guardan 12 meses. `api/config.js`: datos públicos de Supabase para el navegador.
 - `server/auth.js`: verificación de la sesión de Supabase.
 - `public/login.*`: pantalla de ingreso (lo único público).
 

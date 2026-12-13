@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-13T03:06:20Z'
-updated_date: '2026-12-13T03:06:21Z'
+updated_date: '2026-12-13T03:09:48Z'
 labels: []
 dependencies: []
 ordinal: 39000
@@ -25,3 +25,9 @@ El docente/admin quiere saber quién ingresó y quién cambió usuarios o roles 
 - [ ] #4 El admin ve las últimas 200 en la pestaña Usuarios; un docente no puede pedirlas; nada se edita ni borra desde la app; lo de más de 12 meses se purga
 - [ ] #5 Tests y documentación actualizados
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Implementado: supabase/001-actividad.sql, server/actividad.js, registro en api/session.js y api/users.js, GET /api/users?actividad=1 (solo admin, últimas 200, purga de más de 12 meses), sección Actividad reciente en la pestaña Usuarios, test en tests/access.js, README y AGENTS. Decisiones confirmadas por el docente: solo METSI por ahora; ingresos/salidas exitosos y cambios de usuarios; solo admin, sin filtros por ahora; eventos desde el servidor (sin clics ni vistas de página). Falta: correr 001-actividad.sql en Supabase y probar en producción.
+<!-- SECTION:NOTES:END -->
