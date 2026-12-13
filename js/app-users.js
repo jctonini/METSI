@@ -17,7 +17,7 @@
   const say = (t, bad) => { const s = $('users-status'); s.textContent = t || ''; s.style.color = bad ? 'var(--danger)' : ''; };
   const act = async (fn) => { try { say(''); await fn(); await render(); } catch (e) { say(e.message, true); } };
 
-  const ACCION = { ingreso: 'Ingresó', salida: 'Salió', usuario_alta: 'Creó un usuario', usuario_activar: 'Reactivó un usuario', usuario_desactivar: 'Desactivó un usuario', usuario_clave: 'Cambió una contraseña', usuario_rol: 'Cambió un rol', usuario_borrar: 'Borró un usuario', exportar_csv: 'Descargó el CSV de resultados', exportar_tsv: 'Copió los resultados para Excel', sincronizar_drive: 'Sincronizó con Drive', importar_examen: 'Importó un examen', importar_respuestas: 'Importó respuestas de Examen online', cargar_fotos: 'Cargó fotos' };
+  const ACCION = { ingreso: 'Ingresó', salida: 'Salió', usuario_alta: 'Creó un usuario', usuario_activar: 'Reactivó un usuario', usuario_desactivar: 'Desactivó un usuario', usuario_clave: 'Cambió una contraseña', usuario_rol: 'Cambió un rol', usuario_borrar: 'Borró un usuario', exportar_csv: 'Descargó el CSV de resultados', exportar_tsv: 'Copió los resultados para Excel', sincronizar_drive: 'Sincronizó con Drive', importar_examen: 'Importó un examen', importar_respuestas: 'Importó respuestas de Examen online', cargar_fotos: 'Cargó fotos', ingreso_fallido: 'Intento de ingreso fallido' };
   const UNIDAD = { exportar_csv: 'hojas', exportar_tsv: 'hojas', importar_examen: 'preguntas', importar_respuestas: 'hojas', cargar_fotos: 'fotos' };
   let pagina = 0;
   // Las fechas son días del navegador (hora local); el servidor las recibe como instantes.
@@ -25,7 +25,7 @@
     const d = $('act-desde').value, h = $('act-hasta').value;
     return ($('act-usuario').value ? '&usuario=' + encodeURIComponent($('act-usuario').value) : '') + (d ? '&desde=' + encodeURIComponent(new Date(d + 'T00:00:00').toISOString()) : '') + (h ? '&hasta=' + encodeURIComponent(new Date(h + 'T23:59:59.999').toISOString()) : '');
   };
-  const detalleDe = (f) => { const d = f.detalle || {}; return [d.usuario || d.id, d.rol, d.cantidad != null ? d.cantidad + ' ' + (UNIDAD[f.accion] || '') : ''].filter(Boolean).join(' · ').trim(); };
+  const detalleDe = (f) => { const d = f.detalle || {}; if (f.accion === 'ingreso_fallido') return (d.motivo === 'desactivado' ? 'usuario desactivado' : 'email o contraseña incorrectos') + ' (lo avisa la pantalla de ingreso)'; return [d.usuario || d.id, d.rol, d.cantidad != null ? d.cantidad + ' ' + (UNIDAD[f.accion] || '') : ''].filter(Boolean).join(' · ').trim(); };
   async function actividad() {
     const r = await api('GET', null, '?actividad=1&pagina=' + pagina + rango());
     const tb = $('actividad-body'); tb.textContent = '';

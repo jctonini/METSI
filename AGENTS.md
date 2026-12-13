@@ -17,7 +17,7 @@ Diccionario completo en `docs/informe/diccionario-de-datos.md`. Resumen:
 - **hoja**: foto (o sin foto, si se importó de Examen online), versión de hoja, nombre, registro, modalidad, respuestas leídas y finales, marcas de revisión.
 - **resultados** (`resultados.csv`) y **casos a revisar** (`casos.json`, sin nombres ni registros).
 - **usuarios** (Supabase): email y rol (`admin` o `docente`).
-- **actividad** (Supabase, tabla `actividad`): quién ingresó, salió o cambió usuarios, y cuándo. La escribe solo el servidor (lo de la app, como exportar o cargar fotos, lo informa el navegador: solo la acción y una cantidad), sin contraseñas ni datos de alumnos; la ve solo el admin (de a 50 por página, con filtro por usuario y fechas, y exportable a CSV) y se purga a los 12 meses.
+- **actividad** (Supabase, tabla `actividad`): quién ingresó, salió o cambió usuarios, y cuándo. La escribe solo el servidor (lo de la app, como exportar o cargar fotos, lo informa el navegador: solo la acción y una cantidad), los intentos de ingreso fallidos los avisa la pantalla de ingreso (solo pista, con tope), sin contraseñas ni datos de alumnos; la ve solo el admin (de a 50 por página, con filtro por usuario y fechas, y exportable a CSV) y se purga a los 12 meses.
 
 ### Relaciones
 - Un examen tiene varias hojas; cada hoja tiene una foto y un puntaje.

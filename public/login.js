@@ -42,6 +42,9 @@
       msg(''); $('go').disabled = true; mostrar(false);
       const { data: d, error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
       if (error || !d.session) {
+        const desactivado = !!error && /banned/i.test(error.message);
+        // Avisa al servidor para el registro de actividad (la pantalla no tiene sesión: es solo una pista). Nunca se manda la contraseña.
+        fetch('/api/actividad', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'ingreso_fallido', email: $('email').value, motivo: desactivado ? 'desactivado' : 'incorrecto' }) }).catch(() => {});
         msg(error && /banned/i.test(error.message) ? 'Este usuario está desactivado.' : 'Email o contraseña incorrectos.');
         $('go').disabled = false;
         return;

@@ -240,6 +240,23 @@ test('actividad de la app: el docente avisa de exportar, importar y cargar fotos
   m.estado.falla = true; // si el registro falla, la app no se entera
   assert.equal((await post({ accion: 'exportar_csv', cantidad: 3 })).statusCode, 200);
 });
+test('ingresos fallidos: la pantalla de ingreso los avisa sin sesión; solo emails con forma de email, con tope y sin revelar nada', async () => {
+  const m = mockSupabase();
+  const post = (body) => call(actividadApi, { method: 'POST', headers: {}, body }, m);
+  assert.equal((await post({ accion: 'ingreso_fallido', email: 'Doc@X.com', motivo: 'incorrecto' })).statusCode, 200);
+  assert.equal((await post({ accion: 'ingreso_fallido', email: 'ana@x.com', motivo: 'desactivado' })).statusCode, 200);
+  assert.deepEqual(m.actividad.map((a) => [a.accion, a.email, a.usuario_id, a.detalle]), [['ingreso_fallido', 'doc@x.com', null, { motivo: 'incorrecto' }], ['ingreso_fallido', 'ana@x.com', null, { motivo: 'desactivado' }]]);
+  // una contraseña escrita por error en el campo del email, o un motivo raro, no se guardan
+  for (const mal of [{ email: 'miClave123', motivo: 'incorrecto' }, { email: 'a b@x.com', motivo: 'incorrecto' }, { email: 'doc@x.com', motivo: 'otro' }, { email: '', motivo: 'incorrecto' }, { email: 'a'.repeat(200) + '@x.com', motivo: 'incorrecto' }]) {
+    assert.equal((await post({ accion: 'ingreso_fallido', ...mal })).statusCode, 400);
+  }
+  assert.equal(m.actividad.length, 2);
+  // tope: pasados 30 en 10 minutos no se guarda más, pero la respuesta es la misma
+  for (let i = 0; i < 40; i++) assert.equal((await post({ accion: 'ingreso_fallido', email: 'x' + i + '@x.com', motivo: 'incorrecto' })).statusCode, 200);
+  assert.equal(m.actividad.length, 30);
+  // las demás acciones siguen pidiendo sesión
+  assert.equal((await post({ accion: 'cargar_fotos', cantidad: 1 })).statusCode, 401);
+});
 test('users: un rol que no sea admin ni docente se rechaza con 400 y no toca la base', async () => {
   const m = mockSupabase();
   const hdr = { authorization: 'Bearer ' + (await sign({ app_metadata: { role: 'admin' } })) };
