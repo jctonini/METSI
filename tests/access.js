@@ -34,7 +34,7 @@ function mockSupabase() {
   const from = () => ({
     insert: async (r) => { if (estado.falla) throw new Error('tabla caída'); actividad.push({ fecha: new Date().toISOString(), ...r }); return { error: null }; },
     delete: () => ({ lt: async () => ({ error: null }) }),
-    select: () => ({ order: () => ({ limit: async () => ({ data: [...actividad].reverse(), error: null }) }) }),
+    select: () => { const f = []; const q = { eq: (c, v) => { f.push([c, v]); return q; }, order: () => q, limit: async () => ({ data: [...actividad].reverse().filter((r) => f.every(([c, v]) => (c === 'detalle->>sesion' ? r.detalle && r.detalle.sesion : r[c]) === v)), error: null }) }; return q; },
   });
   return { db, actividad, estado, createClient: () => ({ auth: { admin }, from }) };
 }
@@ -175,9 +175,9 @@ test('users: el admin lista, crea, desactiva, cambia contraseña y borra', async
 });
 test('actividad: ingresos, salidas y cambios de usuarios quedan registrados sin contraseñas; solo el admin los ve y un fallo no frena la acción', async () => {
   const m = mockSupabase();
-  const tok = await sign({ app_metadata: { role: 'admin' }, email: 'admin@x.com' }, { sub: 'u1' });
+  const tok = await sign({ app_metadata: { role: 'admin' }, email: 'admin@x.com', session_id: 's1' }, { sub: 'u1' });
   const h = { authorization: 'Bearer ' + tok };
-  await call(session, { method: 'POST', headers: {}, body: { access_token: tok } }, m);
+  for (let i = 0; i < 3; i++) await call(session, { method: 'POST', headers: {}, body: { access_token: tok } }, m); // la app renueva la cookie varias veces: un solo ingreso
   await call(users, { method: 'POST', headers: h, body: { email: 'nuevo@x.com', password: 'secreta123' } }, m);
   await call(users, { method: 'PATCH', headers: h, body: { id: 'u2', active: false } }, m);
   await call(users, { method: 'PATCH', headers: h, body: { id: 'u2', password: 'otra-clave-1' } }, m);
@@ -191,6 +191,9 @@ test('actividad: ingresos, salidas y cambios de usuarios quedan registrados sin 
   assert.equal(ver.actividad.length, 7); assert.equal(ver.actividad[0].accion, 'salida'); // la más nueva primero
   const doc = await sign({ app_metadata: {} }, { sub: 'u2' });
   assert.equal((await call(users, { method: 'GET', url: '/api/users?actividad=1', headers: { authorization: 'Bearer ' + doc } }, m)).statusCode, 403);
+  const tok2 = await sign({ app_metadata: { role: 'admin' }, email: 'admin@x.com', session_id: 's2' }, { sub: 'u1' });
+  await call(session, { method: 'POST', headers: {}, body: { access_token: tok2 } }, m); // otro inicio de sesión: otro ingreso
+  assert.equal(m.actividad.filter((a) => a.accion === 'ingreso').length, 2);
   m.estado.falla = true; // si el registro falla, la acción sigue andando
   assert.equal((await call(users, { method: 'PATCH', headers: h, body: { id: 'u1', password: 'clave-nueva-1' } }, m)).statusCode, 200);
   assert.equal((await call(session, { method: 'POST', headers: {}, body: { access_token: tok } }, m)).statusCode, 200);
