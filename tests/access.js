@@ -34,7 +34,16 @@ function mockSupabase() {
   const from = () => ({
     insert: async (r) => { if (estado.falla) throw new Error('tabla caída'); actividad.push({ fecha: new Date().toISOString(), ...r }); return { error: null }; },
     delete: () => ({ lt: async () => ({ error: null }) }),
-    select: () => { const f = []; const q = { eq: (c, v) => { f.push([c, v]); return q; }, order: () => q, limit: async () => ({ data: [...actividad].reverse().filter((r) => f.every(([c, v]) => (c === 'detalle->>sesion' ? r.detalle && r.detalle.sesion : r[c]) === v)), error: null }) }; return q; },
+    select: () => {
+      const f = [], filas = () => [...actividad].reverse().filter((r) => f.every((g) => g(r)));
+      const q = {
+        eq: (c, v) => { f.push((r) => (c === 'detalle->>sesion' ? r.detalle && r.detalle.sesion : r[c]) === v); return q; },
+        gte: (c, v) => { f.push((r) => r[c] >= v); return q; }, lte: (c, v) => { f.push((r) => r[c] <= v); return q; },
+        order: () => q, limit: async () => ({ data: filas(), error: null }),
+        range: async (a, b) => ({ data: filas().slice(a, b + 1), count: filas().length, error: null }),
+      };
+      return q;
+    },
   });
   return { db, actividad, estado, createClient: () => ({ auth: { admin }, from }) };
 }
@@ -197,6 +206,23 @@ test('actividad: ingresos, salidas y cambios de usuarios quedan registrados sin 
   m.estado.falla = true; // si el registro falla, la acción sigue andando
   assert.equal((await call(users, { method: 'PATCH', headers: h, body: { id: 'u1', password: 'clave-nueva-1' } }, m)).statusCode, 200);
   assert.equal((await call(session, { method: 'POST', headers: {}, body: { access_token: tok } }, m)).statusCode, 200);
+});
+test('actividad: se pagina de a 50, se filtra por usuario y fechas y se puede traer todo para exportar', async () => {
+  const m = mockSupabase();
+  for (let i = 0; i < 120; i++) m.actividad.push({ fecha: new Date(Date.UTC(2026, 0, 1) + i * 864e5).toISOString(), email: i % 2 ? 'b@x.com' : 'a@x.com', accion: 'ingreso', detalle: null });
+  const h = { authorization: 'Bearer ' + await sign({ app_metadata: { role: 'admin' } }, { sub: 'u1' }) };
+  const get = async (qs) => JSON.parse((await call(users, { method: 'GET', url: '/api/users?actividad=1' + qs, headers: h }, { ...m, ahora: () => Date.UTC(2026, 5, 1) })).body);
+  let r = await get('');
+  assert.equal(r.total, 120); assert.equal(r.actividad.length, 50); assert.equal(r.porPagina, 50); assert.ok(r.actividad[0].fecha > r.actividad[49].fecha); // la más nueva primero
+  assert.equal((await get('&pagina=2')).actividad.length, 20);
+  assert.equal((await get('&pagina=3')).actividad.length, 0);
+  r = await get('&usuario=a@x.com'); assert.equal(r.total, 60); assert.ok(r.actividad.every((x) => x.email === 'a@x.com'));
+  r = await get('&desde=' + encodeURIComponent(new Date(Date.UTC(2026, 0, 11)).toISOString()) + '&hasta=' + encodeURIComponent(new Date(Date.UTC(2026, 0, 20)).toISOString()));
+  assert.equal(r.total, 10); // los días 11 a 20
+  r = await get('&todo=1&usuario=b@x.com'); assert.equal(r.actividad.length, 60); assert.equal(r.total, 60);
+  assert.equal((await get('&desde=basura')).total, 120); // una fecha inválida se ignora
+  const doc = await sign({ app_metadata: {} }, { sub: 'u2' });
+  assert.equal((await call(users, { method: 'GET', url: '/api/users?actividad=1&todo=1', headers: { authorization: 'Bearer ' + doc } }, m)).statusCode, 403);
 });
 test('users: un rol que no sea admin ni docente se rechaza con 400 y no toca la base', async () => {
   const m = mockSupabase();

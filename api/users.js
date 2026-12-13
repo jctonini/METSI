@@ -7,7 +7,7 @@
 // El rol se guarda en app_metadata.role y la baja usa `ban_duration` de Supabase.
 const { tokenFromRequest, verifyToken } = require('../server/auth.js');
 const { apply: securityHeaders } = require('../server/headers.js');
-const { cliente, registrar, ultimas } = require('../server/actividad.js');
+const { cliente, registrar, listar } = require('../server/actividad.js');
 
 const ROLES = ['admin', 'docente'];
 const BAN = '876000h'; // ~100 años: equivale a "desactivado"
@@ -42,10 +42,13 @@ module.exports = async (req, res, deps) => {
   const fail = (e) => send(res, e && e.status >= 400 && e.status < 500 ? e.status : 500, { error: (e && e.message) || 'Error' });
 
   try {
-    if (req.method === 'GET' && new URL(req.url || '/', 'http://x').searchParams.has('actividad')) {
-      const { data, error } = await ultimas(sb, (deps && deps.ahora) ? deps.ahora() : Date.now());
-      if (error) return fail(error);
-      return send(res, 200, { actividad: data });
+    const qs = new URL(req.url || '/', 'http://x').searchParams;
+    if (req.method === 'GET' && qs.has('actividad')) {
+      const fecha = (v) => (v && !Number.isNaN(Date.parse(v)) ? new Date(v).toISOString() : null);
+      const pagina = Math.max(0, parseInt(qs.get('pagina'), 10) || 0);
+      const r = await listar(sb, { ahora: (deps && deps.ahora) ? deps.ahora() : Date.now(), pagina, desde: fecha(qs.get('desde')), hasta: fecha(qs.get('hasta')), usuario: String(qs.get('usuario') || '').slice(0, 200), todo: qs.has('todo') });
+      if (r.error) return fail(r.error);
+      return send(res, 200, { actividad: r.data, total: r.total, pagina, porPagina: r.porPagina });
     }
     if (req.method === 'GET') {
       const { data, error } = await admin.listUsers({ page: 1, perPage: 200 });

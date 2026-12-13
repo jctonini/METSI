@@ -18,21 +18,48 @@
   const act = async (fn) => { try { say(''); await fn(); await render(); } catch (e) { say(e.message, true); } };
 
   const ACCION = { ingreso: 'Ingresó', salida: 'Salió', usuario_alta: 'Creó un usuario', usuario_activar: 'Reactivó un usuario', usuario_desactivar: 'Desactivó un usuario', usuario_clave: 'Cambió una contraseña', usuario_rol: 'Cambió un rol', usuario_borrar: 'Borró un usuario' };
+  let pagina = 0;
+  // Las fechas son días del navegador (hora local); el servidor las recibe como instantes.
+  const rango = () => {
+    const d = $('act-desde').value, h = $('act-hasta').value;
+    return ($('act-usuario').value ? '&usuario=' + encodeURIComponent($('act-usuario').value) : '') + (d ? '&desde=' + encodeURIComponent(new Date(d + 'T00:00:00').toISOString()) : '') + (h ? '&hasta=' + encodeURIComponent(new Date(h + 'T23:59:59.999').toISOString()) : '');
+  };
+  const detalleDe = (f) => { const d = f.detalle || {}; return [d.usuario || d.id, d.rol].filter(Boolean).join(' · '); };
   async function actividad() {
-    const { actividad: filas } = await api('GET', null, '?actividad=1');
+    const r = await api('GET', null, '?actividad=1&pagina=' + pagina + rango());
     const tb = $('actividad-body'); tb.textContent = '';
-    filas.forEach((f) => {
+    r.actividad.forEach((f) => {
       const tr = document.createElement('tr');
-      const d = f.detalle || {};
-      [new Date(f.fecha).toLocaleString('es-AR'), f.email || '', ACCION[f.accion] || f.accion, [d.usuario || d.id, d.rol].filter(Boolean).join(' · ')].forEach((t) => { const td = document.createElement('td'); td.textContent = t; tr.appendChild(td); });
+      [new Date(f.fecha).toLocaleString('es-AR'), f.email || '', ACCION[f.accion] || f.accion, detalleDe(f)].forEach((t) => { const td = document.createElement('td'); td.textContent = t; tr.appendChild(td); });
       tb.appendChild(tr);
     });
+    const desde = r.total ? pagina * r.porPagina + 1 : 0, hasta = Math.min(r.total, (pagina + 1) * r.porPagina);
+    $('act-pag').textContent = desde + '–' + hasta + ' de ' + r.total;
+    $('act-ant').disabled = pagina === 0; $('act-sig').disabled = hasta >= r.total;
   }
+  const verPagina = (n) => { pagina = Math.max(0, n); actividad().catch((e) => say(e.message, true)); };
+  $('act-ant').addEventListener('click', () => verPagina(pagina - 1));
+  $('act-sig').addEventListener('click', () => verPagina(pagina + 1));
+  ['act-usuario', 'act-desde', 'act-hasta'].forEach((id) => $(id).addEventListener('change', () => verPagina(0)));
+  $('act-csv').addEventListener('click', () => act(async () => {
+    const { actividad: filas } = await api('GET', null, '?actividad=1&todo=1' + rango());
+    const rows = [['Fecha', 'Usuario', 'Acción', 'Detalle'], ...filas.map((f) => [new Date(f.fecha).toLocaleString('es-AR'), f.email || '', ACCION[f.accion] || f.accion, detalleDe(f)])];
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\uFEFF' + window.MetsiCsv.toDelimited(rows, ';')], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'actividad.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    say(filas.length + ' registros descargados.');
+  }));
 
   async function render() {
-    actividad().catch(() => {}); // si falla, la lista de usuarios igual se muestra
+    actividad().catch(() => {}); // (página actual) si falla, la lista de usuarios igual se muestra
     const { users, me: id } = await api('GET');
     me = id;
+    const sel = $('act-usuario'), actual = sel.value; // el filtro de usuario ofrece los usuarios de hoy
+    sel.length = 1;
+    users.forEach((u) => { const o = document.createElement('option'); o.value = o.textContent = u.email; sel.appendChild(o); });
+    sel.value = actual;
     const tb = $('users-body');
     tb.textContent = '';
     users.forEach((u) => {
