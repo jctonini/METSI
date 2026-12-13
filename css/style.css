@@ -122,3 +122,11 @@ img.mini { height: 30px; width: auto; max-width: 180px; vertical-align: middle; 
 .pts.falta { border-color: #c0262d; background: #fff1f1; }
 .aviso-pts { color: #c0262d; font-weight: 600; margin: .4rem 0; }
 .aviso-pts:empty { display: none; }
+
+details.plegable > summary { cursor: pointer; list-style: none; }
+details.plegable > summary::-webkit-details-marker { display: none; }
+details.plegable > summary h2 { display: inline; margin: 0; }
+details.plegable > summary::before { content: "▸"; display: inline-block; width: 1.2em; color: var(--muted, #666); }
+details.plegable[open] > summary::before { content: "▾"; }
+details.plegable[open] > summary { margin-bottom: 8px; }
+details.plegable > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 4px; }

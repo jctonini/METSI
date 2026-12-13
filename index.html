@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>METSI · Corrector de multiple choice</title>
-  <link rel="stylesheet" href="css/style.css?v=f44210d5">
+  <link rel="stylesheet" href="css/style.css?v=e28f285d">
 </head>
 <body>
   <header class="top">
@@ -190,7 +190,8 @@
       </div>
       <p id="users-status" class="status" role="status"></p>
       <table><thead><tr><th>Email</th><th>Rol</th><th>Estado</th><th></th></tr></thead><tbody id="users-body"></tbody></table>
-      <h2>Actividad reciente</h2>
+      <details class="plegable" open>
+      <summary><h2>Actividad reciente</h2></summary>
       <p class="hint">Ingresos, salidas y cambios de usuarios, que anota el servidor, y exportaciones, importaciones y fotos cargadas, que informa la app, e intentos de ingreso fallidos, que avisa la pantalla de ingreso y valen como pista (se guardan 12 meses). El usuario y las fechas filtran la lista y el CSV. No se puede editar desde la app.</p>
       <div class="actions">
         <label>Usuario <select id="act-usuario"><option value="">Todos</option></select></label>
@@ -204,6 +205,7 @@
         <span id="act-pag" class="hint"></span>
         <button id="act-sig" type="button" class="small">Siguiente →</button>
       </div>
+      </details>
     </section>
   </main>
 
@@ -215,37 +217,37 @@
   <div id="print-area"></div>
   <style id="page-style"></style>
 
-  <script src="js/version.js?v=f44210d5"></script>
-  <script src="js/config.js?v=f44210d5"></script>
-  <script src="js/layout.js?v=f44210d5"></script>
-  <script src="js/scoring.js?v=f44210d5"></script>
-  <script src="js/respuestas.js?v=f44210d5"></script>
-  <script src="js/examfile.js?v=f44210d5"></script>
-  <script src="js/csv.js?v=f44210d5"></script>
-  <script src="js/sheet.js?v=f44210d5"></script>
-  <script src="js/scanner.js?v=f44210d5"></script>
-  <script src="js/merge.js?v=f44210d5"></script>
-  <script src="js/sanitize.js?v=f44210d5"></script>
-  <script src="js/review.js?v=f44210d5"></script>
-  <script src="js/identity.js?v=f44210d5"></script>
-  <script src="js/similar.js?v=f44210d5"></script>
-  <script src="js/digit-model.js?v=f44210d5"></script>
-  <script src="js/digits.js?v=f44210d5"></script>
-  <script src="js/photostore.js?v=f44210d5"></script>
-  <script src="js/storage.js?v=f44210d5"></script>
-  <script src="js/picker.js?v=f44210d5"></script>
-  <script src="js/selection.js?v=f44210d5"></script>
-  <script src="js/retry.js?v=f44210d5"></script>
-  <script src="js/batch.js?v=f44210d5"></script>
-  <script src="js/auth.js?v=f44210d5"></script>
-  <script src="js/drive.js?v=f44210d5"></script>
-  <script src="js/app-core.js?v=f44210d5"></script>
-  <script src="js/app-exam.js?v=f44210d5"></script>
-  <script src="js/app-scan.js?v=f44210d5"></script>
-  <script src="js/app-results.js?v=f44210d5"></script>
-  <script src="js/app-drive.js?v=f44210d5"></script>
-  <script src="js/account.js?v=f44210d5"></script>
-  <script src="js/app-users.js?v=f44210d5"></script>
-  <script src="js/app.js?v=f44210d5"></script>
+  <script src="js/version.js?v=e28f285d"></script>
+  <script src="js/config.js?v=e28f285d"></script>
+  <script src="js/layout.js?v=e28f285d"></script>
+  <script src="js/scoring.js?v=e28f285d"></script>
+  <script src="js/respuestas.js?v=e28f285d"></script>
+  <script src="js/examfile.js?v=e28f285d"></script>
+  <script src="js/csv.js?v=e28f285d"></script>
+  <script src="js/sheet.js?v=e28f285d"></script>
+  <script src="js/scanner.js?v=e28f285d"></script>
+  <script src="js/merge.js?v=e28f285d"></script>
+  <script src="js/sanitize.js?v=e28f285d"></script>
+  <script src="js/review.js?v=e28f285d"></script>
+  <script src="js/identity.js?v=e28f285d"></script>
+  <script src="js/similar.js?v=e28f285d"></script>
+  <script src="js/digit-model.js?v=e28f285d"></script>
+  <script src="js/digits.js?v=e28f285d"></script>
+  <script src="js/photostore.js?v=e28f285d"></script>
+  <script src="js/storage.js?v=e28f285d"></script>
+  <script src="js/picker.js?v=e28f285d"></script>
+  <script src="js/selection.js?v=e28f285d"></script>
+  <script src="js/retry.js?v=e28f285d"></script>
+  <script src="js/batch.js?v=e28f285d"></script>
+  <script src="js/auth.js?v=e28f285d"></script>
+  <script src="js/drive.js?v=e28f285d"></script>
+  <script src="js/app-core.js?v=e28f285d"></script>
+  <script src="js/app-exam.js?v=e28f285d"></script>
+  <script src="js/app-scan.js?v=e28f285d"></script>
+  <script src="js/app-results.js?v=e28f285d"></script>
+  <script src="js/app-drive.js?v=e28f285d"></script>
+  <script src="js/account.js?v=e28f285d"></script>
+  <script src="js/app-users.js?v=e28f285d"></script>
+  <script src="js/app.js?v=e28f285d"></script>
 </body>
 </html>
